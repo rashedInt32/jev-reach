@@ -259,6 +259,20 @@ export function blankTabToReuse(listText: string, params: { isolatedContext?: un
   return page?.url === "about:blank" ? page.id : null;
 }
 
+/**
+ * Arguments for a stock `new_page` call that opens a new tab: always in the
+ * background, whatever the caller asked.
+ *
+ * A foreground tab activates Chrome, which on macOS takes focus from the app
+ * the user is in. Stock pages emulate focus, so a background tab still reports
+ * `visibilityState: "visible"` and keeps running requestAnimationFrame and
+ * IntersectionObserver. This mirrors stock `--backgroundNewPages`, which the
+ * pinned version predates.
+ */
+export function inBackground<T extends Record<string, unknown>>(args: T): T & { background: true } {
+  return { ...args, background: true };
+}
+
 // ── Step decision ───────────────────────────────────────────────────────────
 
 export type Action = "click" | "type" | "select" | "scroll_down" | "scroll_up" | "back" | "wait" | "done";

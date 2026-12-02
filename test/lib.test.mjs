@@ -11,6 +11,7 @@ import {
   decideStep,
   describeCandidate,
   fingerprint,
+  inBackground,
   looksIrreversible,
   MAX_OPTIONS,
   Mutex,
@@ -197,4 +198,9 @@ test("blankTabToReuse reuses only a lone blank tab in the default context", () =
   assert.equal(blankTabToReuse("## Pages\n1: about:blank\n2: Home (https://a.test/) [selected]", {}), null);
   assert.equal(blankTabToReuse("## Pages\n1: Home (https://a.test/) [selected]", {}), null);
   assert.equal(blankTabToReuse("nothing here", {}), null);
+});
+
+test("inBackground always opens the tab in the background and keeps the other arguments", () => {
+  assert.deepEqual(inBackground({ url: "https://a.test/" }), { url: "https://a.test/", background: true });
+  assert.deepEqual(inBackground({ url: "https://a.test/", background: false, timeout: 5 }), { url: "https://a.test/", background: true, timeout: 5 });
 });

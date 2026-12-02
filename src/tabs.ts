@@ -1,10 +1,12 @@
 /**
- * Two small fixes to the stock navigation tools, applied in place.
+ * Three small fixes to the stock navigation tools, applied in place.
  *
  *  1. `new_page` on a fresh browser loads into Chrome's blank start tab
  *     instead of leaving it idle and opening tab 2.
  *  2. `new_page` and `navigate_page` wait DEFAULT_NAV_TIMEOUT_MS when the
  *     caller sets no timeout, instead of the stock 10 s.
+ *  3. Every other `new_page` opens its tab in the background, so Chrome never
+ *     takes focus from the user's app. See `inBackground`.
  *
  * The handlers are swapped in the SDK registry, the same private API the
  * reach warm-up uses, held steady by the exact chrome-devtools-mcp pin. The
@@ -12,7 +14,7 @@
  */
 
 import type { McpServer as SdkMcpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { blankTabToReuse, DEFAULT_NAV_TIMEOUT_MS } from "./lib.js";
+import { blankTabToReuse, DEFAULT_NAV_TIMEOUT_MS, inBackground } from "./lib.js";
 
 type Content = Array<{ type: string; text?: string }>;
 type Result = { content?: Content; isError?: boolean } & Record<string, unknown>;
@@ -54,6 +56,6 @@ export function patchStockNavigation(server: SdkMcpServer): void {
         return { ...result, content: [note, ...(result.content ?? [])] };
       }
     }
-    return stockNew(params, extra);
+    return stockNew(inBackground(params), extra);
   }) satisfies Handler;
 }
